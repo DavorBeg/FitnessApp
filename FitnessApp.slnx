@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/FitnessApp.Core/">
+    <Project Path="fitnessApp.Core/fitnessApp.Core.csproj" />
+    <Project Path="fitnessApp.Domain/fitnessApp.Domain.csproj" />
     <Project Path="fitnessApp.YARP\fitnessApp.YARP.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">

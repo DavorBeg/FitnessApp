@@ -1,8 +1,5 @@
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization;
+using fitnessApp.YARP.Application.Middlewares;
 using fitnessApp.YARP.Common;
-using Microsoft.Extensions.Configuration;
-using Yarp.ReverseProxy.Configuration;
 
 namespace fitnessApp.YARP;
 
@@ -16,14 +13,21 @@ public class Program
             options.SerializerOptions.TypeInfoResolverChain.Insert(0, YarpJsonContext.Default);
         });
         
+        builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
+        
+        builder.Services.AddAuthentication();
+        builder.Services.AddTransient<AuthMiddleware>();
+        
+        builder.Services.AddAuthorization(options =>
+        {
+            options.AddPolicy("authenticated", policy => policy.RequireAuthenticatedUser());
+        });
         var proxyBuilder = builder.Services.AddReverseProxy();
         proxyBuilder.LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
         
         var app = builder.Build();
         
-        app.UseAuthentication();
-        app.UseAuthorization();
-        
+        app.UseMiddleware<AuthMiddleware>();
         app.MapReverseProxy();
         
         app.Run();
